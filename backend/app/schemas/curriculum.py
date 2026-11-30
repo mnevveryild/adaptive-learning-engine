@@ -22,6 +22,7 @@ class LearnerProfile(BaseModel):
 
     level: CEFRLevel
     feedback_language: FeedbackLanguage = FeedbackLanguage.TURKISH
+    words_per_unit: int = Field(default=30, ge=5, le=50)
 
 
 class Unit(BaseModel):

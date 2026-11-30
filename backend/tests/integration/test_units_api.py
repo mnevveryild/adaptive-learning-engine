@@ -33,8 +33,11 @@ def test_get_learner(client: TestClient) -> None:
     response = client.get("/api/v1/learner")
 
     assert response.status_code == 200
-    assert response.json() == {"level": "B1", "feedback_language": "tr"}
-
+    assert response.json() == {
+        "level": "B1",
+        "feedback_language": "tr",
+        "words_per_unit": 30,
+    }
 
 def test_day_content_is_generated_once(client: TestClient) -> None:
     first = client.get("/api/v1/units/travel/days/1")

@@ -5,12 +5,10 @@ from pathlib import Path
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
-from app.api.routes import content, health, units
+from app.api.routes import content, feedback, health, units
 from app.core.config_loader import load_app_config
 from app.core.paths import CONFIG_DIR, DATABASE_PATH
 from app.db.session import create_db_engine
-
-from app.api.routes import content, feedback, health, units
 
 
 def create_app(config_dir: Path = CONFIG_DIR, database_path: Path = DATABASE_PATH) -> FastAPI:

@@ -2,4 +2,7 @@
 level: B1
 #yanlislarinin aciklamalarini nasil almak istersin? tr/en
 feedback_language: tr
+
+# How many new words each unit's vocabulary lesson should contain (5-50)
+words_per_unit: 30
   

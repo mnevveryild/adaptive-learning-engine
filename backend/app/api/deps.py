@@ -1,14 +1,12 @@
 from collections.abc import Iterator
-
-from fastapi import Request
-from sqlalchemy.orm import Session
-
-from app.schemas.curriculum import AppConfig
 from functools import lru_cache
 
+from fastapi import Request
 from openai import OpenAI
+from sqlalchemy.orm import Session
 
 from app.core.settings import Settings
+from app.schemas.curriculum import AppConfig
 from app.services.feedback_service import FeedbackService
 
 
