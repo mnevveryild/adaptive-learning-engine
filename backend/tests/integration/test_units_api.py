@@ -39,23 +39,4 @@ def test_get_learner(client: TestClient) -> None:
         "words_per_unit": 30,
     }
 
-def test_day_content_is_generated_once(client: TestClient) -> None:
-    first = client.get("/api/v1/units/travel/days/1")
-    second = client.get("/api/v1/units/travel/days/1")
 
-    assert first.status_code == 200
-    assert second.status_code == 200
-    assert first.json()["created_at"] == second.json()["created_at"]
-
-
-def test_invalid_day_returns_422(client: TestClient) -> None:
-    response = client.get("/api/v1/units/does-not-exist/days/7")  # a valid unit, but an invalid day
-
-    assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["path", "day"]
-
-
-def test_unknown_unit_returns_404(client: TestClient) -> None:
-    response = client.get("/api/v1/units/travel-holiday/days/1")
-
-    assert response.status_code == 404

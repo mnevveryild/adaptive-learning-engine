@@ -2,7 +2,7 @@ import pytest
 
 from app.core.exceptions import LLMResponseError
 from app.schemas.vocabulary import VocabularyItem, VocabularyLesson
-from app.services.vocabulary_generator import clean_vocabulary_lesson
+from app.services.vocabulary_generator import clean_vocabulary_lesson, normalize_word
 
 
 def make_item(word: str) -> VocabularyItem:
@@ -42,3 +42,23 @@ def test_too_few_words_raise_an_error() -> None:
 
     with pytest.raises(LLMResponseError, match="at least 24"):
         clean_vocabulary_lesson(lesson, word_count=30)
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("check-in", "check in"),
+        ("Check In", "check in"),
+        ("book  a room", "book a room"),
+        (" passport ", "passport"),
+    ],
+)
+def test_word_variants_are_normalized_to_the_same_form(first: str, second: str) -> None:
+    assert normalize_word(first) == normalize_word(second)
+
+
+def test_hyphenated_and_spaced_words_are_duplicates() -> None:
+    lesson = make_lesson("check-in", "check in", *[f"word{i}" for i in range(9)])
+
+    result = clean_vocabulary_lesson(lesson, word_count=10)
+
+    assert [normalize_word(item.word) for item in result.items].count("check in") == 1

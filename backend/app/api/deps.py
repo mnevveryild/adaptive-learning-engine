@@ -7,7 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.core.settings import Settings
 from app.schemas.curriculum import AppConfig
+from app.services.day_content_generator import DayContentGenerator
 from app.services.feedback_service import FeedbackService
+from app.services.vocabulary_generator import VocabularyGenerator
 
 
 def get_app_config(request: Request) -> AppConfig:
@@ -30,3 +32,19 @@ def get_feedback_service() -> FeedbackService:
     settings = get_settings()
     client = OpenAI(api_key=settings.openai_api_key.get_secret_value())
     return FeedbackService(client, settings.openai_model)
+
+
+@lru_cache
+def get_openai_client() -> OpenAI:
+    return OpenAI(api_key=get_settings().openai_api_key.get_secret_value())
+
+
+@lru_cache
+def get_feedback_service() -> FeedbackService:
+    return FeedbackService(get_openai_client(), get_settings().openai_model)
+
+
+@lru_cache
+def get_day_content_generator() -> DayContentGenerator:
+    vocabulary_generator = VocabularyGenerator(get_openai_client(), get_settings().openai_model)
+    return DayContentGenerator(vocabulary_generator)

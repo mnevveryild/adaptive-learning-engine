@@ -92,13 +92,12 @@ class VocabularyGenerator:
         )
         if response.output_parsed is None:
             raise LLMResponseError("The model did not return valid vocabulary cards.")
-        requested = {_key(w.word) for w in words}
-        return [item for item in response.output_parsed.items if _key(item.word) in requested]
+        requested = {normalize_word(w.word) for w in words}
+        return [item for item in response.output_parsed.items if normalize_word(item.word) in requested]
 
 
-def _key(word: str) -> str:
-    return word.strip().lower()
-
+def normalize_word(word: str) -> str:
+    return " ".join(word.lower().replace("-", " ").split())
 
 def _batches(words: list[WordChoice], size: int) -> Iterator[list[WordChoice]]:
     for start in range(0, len(words), size):
@@ -109,8 +108,8 @@ def remove_duplicate_words(words: list[WordChoice]) -> list[WordChoice]:
     seen: set[str] = set()
     unique = []
     for word in words:
-        if _key(word.word) not in seen:
-            seen.add(_key(word.word))
+        if normalize_word(word.word) not in seen:
+            seen.add(normalize_word(word.word))
             unique.append(word)
     return unique
 
@@ -119,8 +118,8 @@ def clean_vocabulary_lesson(lesson: VocabularyLesson, word_count: int) -> Vocabu
     seen: set[str] = set()
     unique_items = []
     for item in lesson.items:
-        if _key(item.word) not in seen:
-            seen.add(_key(item.word))
+        if normalize_word(item.word) not in seen:
+            seen.add(normalize_word(item.word))
             unique_items.append(item)
 
     minimum = int(word_count * MIN_COVERAGE)
