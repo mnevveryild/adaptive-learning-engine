@@ -5,8 +5,9 @@ from app.rag.grammar_book import GrammarBook
 from app.rag.unit_matcher import PROMPT_VERSION as MATCHER_VERSION
 from app.rag.unit_matcher import GrammarUnitMatcher, resolve_grammar_units
 from app.schemas.curriculum import LearnerProfile, Unit
+from app.services.exercise_verifier import PROMPT_VERSION as VERIFIER_VERSION
 from app.services.grammar_generator import PROMPT_VERSION as GRAMMAR_VERSION
-from app.services.grammar_generator import GrammarLessonGenerator
+from app.services.grammar_workflow import WORKFLOW_VERSION, GrammarLessonWorkflow
 from app.services.quiz_builder import QUIZ_VERSION, build_vocabulary_quiz
 from app.services.vocabulary_generator import PROMPT_VERSION as VOCABULARY_VERSION
 from app.services.vocabulary_generator import VocabularyGenerator
@@ -20,12 +21,12 @@ class DayContentGenerator:
     def __init__(
         self,
         vocabulary_generator: VocabularyGenerator,
-        grammar_generator: GrammarLessonGenerator,
+        grammar_workflow: GrammarLessonWorkflow,
         unit_matcher: GrammarUnitMatcher,
         grammar_book: GrammarBook | None,
     ) -> None:
         self._vocabulary = vocabulary_generator
-        self._grammar = grammar_generator
+        self._grammar = grammar_workflow
         self._matcher = unit_matcher
         self._book = grammar_book
 
@@ -33,7 +34,7 @@ class DayContentGenerator:
         if day == 1:
             return f"{VOCABULARY_VERSION}+{QUIZ_VERSION}"
         if day == 2:
-            return f"{GRAMMAR_VERSION}+{MATCHER_VERSION}"
+            return f"{GRAMMAR_VERSION}+{MATCHER_VERSION}+{VERIFIER_VERSION}+{WORKFLOW_VERSION}"
         return PLACEHOLDER_VERSION
 
     def generate(self, unit: Unit, day: int, learner: LearnerProfile) -> dict[str, Any]:
@@ -53,9 +54,13 @@ class DayContentGenerator:
             source_units = [unit_ for unit_ in self._book.units if unit_.number in numbers]
             source_text = "\n\n".join(self._book.explanation(n) for n in numbers)
 
-        lesson = self._grammar.generate(unit.grammar_topic, source_text, learner)
+        result = self._grammar.run(unit.grammar_topic, source_text, learner)
         return {
             "topic": unit.grammar_topic,
             "source_units": [{"number": u.number, "title": u.title} for u in source_units],
-            "lesson": lesson.model_dump(),
+            "lesson": result.lesson.model_dump(),
+            "quality": {
+                "repair_rounds": result.repair_rounds,
+                "rejected_exercises": result.rejected_total,
+            },
         }

@@ -4,6 +4,7 @@ from app.rag.grammar_book import GrammarUnit
 from app.schemas.curriculum import LearnerProfile, Unit
 from app.schemas.grammar import GrammarExplanation, GrammarLesson
 from app.services.day_content_generator import DayContentGenerator
+from app.services.grammar_workflow import LessonResult
 
 LEARNER = LearnerProfile(level="B1")
 UNIT = Unit(id="travel", title="Travel", grammar_topic="will vs going to")
@@ -28,21 +29,22 @@ class FakeMatcher:
         return [23]
 
 
-class FakeGrammarGenerator:
+class FakeGrammarWorkflow:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []
 
-    def generate(self, topic: str, source_text: str, learner: LearnerProfile) -> GrammarLesson:
+    def run(self, topic: str, source_text: str, learner: LearnerProfile) -> LessonResult:
         self.calls.append((topic, source_text))
         explanation = GrammarExplanation(summary="s", rules=[], examples=[])
-        return GrammarLesson(explanation=explanation, exercises=[])
+        lesson = GrammarLesson(explanation=explanation, exercises=[])
+        return LessonResult(lesson=lesson, repair_rounds=1, rejected_total=2)
 
 
-def make_generator(book: Any) -> tuple[DayContentGenerator, FakeGrammarGenerator]:
-    grammar = FakeGrammarGenerator()
+def make_generator(book: Any) -> tuple[DayContentGenerator, FakeGrammarWorkflow]:
+    grammar = FakeGrammarWorkflow()
     generator = DayContentGenerator(
         vocabulary_generator=None,  # type: ignore[arg-type]  # not used on day 2
-        grammar_generator=grammar,  # type: ignore[arg-type]
+        grammar_workflow=grammar,  # type: ignore[arg-type]
         unit_matcher=FakeMatcher(),  # type: ignore[arg-type]
         grammar_book=book,
     )
@@ -57,6 +59,7 @@ def test_day_2_uses_the_matched_book_pages_as_source() -> None:
     assert grammar.calls == [("will vs going to", "explanation of unit 23")]
     assert payload["source_units"] == [{"number": 23, "title": "I will and I'm going to"}]
     assert "lesson" in payload
+    assert payload["quality"] == {"repair_rounds": 1, "rejected_exercises": 2}
 
 
 def test_day_2_without_a_book_uses_no_source() -> None:

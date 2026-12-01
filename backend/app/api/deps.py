@@ -11,9 +11,11 @@ from app.rag.grammar_book import GrammarBook
 from app.rag.unit_matcher import GrammarUnitMatcher
 from app.schemas.curriculum import AppConfig
 from app.services.day_content_generator import DayContentGenerator
+from app.services.exercise_verifier import ExerciseVerifier
 from app.services.feedback_service import FeedbackService
 from app.services.grammar_generator import GrammarLessonGenerator
 from app.services.grammar_grader import GrammarGrader
+from app.services.grammar_workflow import GrammarLessonWorkflow
 from app.services.vocabulary_generator import VocabularyGenerator
 
 
@@ -56,7 +58,9 @@ def get_day_content_generator() -> DayContentGenerator:
     model = get_settings().openai_model
     return DayContentGenerator(
         vocabulary_generator=VocabularyGenerator(client, model),
-        grammar_generator=GrammarLessonGenerator(client, model),
+        grammar_workflow=GrammarLessonWorkflow(
+            GrammarLessonGenerator(client, model), ExerciseVerifier(client, model)
+        ),
         unit_matcher=GrammarUnitMatcher(client, model),
         grammar_book=get_grammar_book(),
     )

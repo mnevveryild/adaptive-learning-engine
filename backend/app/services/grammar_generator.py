@@ -4,7 +4,7 @@ from openai import OpenAI
 
 from app.core.exceptions import LLMResponseError
 from app.schemas.curriculum import FeedbackLanguage, LearnerProfile
-from app.schemas.grammar import GrammarExercise, GrammarLesson
+from app.schemas.grammar import GrammarExercise, GrammarExercises, GrammarLesson, RejectedExercise
 from app.services.quiz_builder import BLANK
 from app.services.vocabulary_generator import contains_non_latin_letters, normalize_word
 
@@ -62,6 +62,14 @@ NO_SOURCE_INPUT = (
     "There is no source text for this topic. Use your own knowledge. Create the lesson."
 )
 
+REPLACEMENT_TEMPLATE = """\
+Some exercises you wrote were rejected by a reviewer. Write ONE new exercise for each
+rejected exercise below: same type, a different sentence, and avoid the problem.
+
+{rejected}
+
+{source_part}"""
+
 BLANK_PATTERN = re.compile(r"_{3,}")
 
 
@@ -70,14 +78,17 @@ class GrammarLessonGenerator:
         self._client = client
         self._model = model
 
-    def generate(self, topic: str, source_text: str, learner: LearnerProfile) -> GrammarLesson:
-        instructions = GRAMMAR_INSTRUCTIONS.format(
+    def _instructions(self, topic: str, learner: LearnerProfile) -> str:
+        return GRAMMAR_INSTRUCTIONS.format(
             level=learner.level.value,
             topic=topic,
             language=LANGUAGE_NAMES[learner.feedback_language],
             per_type=EXERCISES_PER_TYPE,
             blank=BLANK,
         )
+
+    def generate(self, topic: str, source_text: str, learner: LearnerProfile) -> GrammarLesson:
+        instructions = self._instructions(topic, learner)
         user_input = SOURCE_TEMPLATE.format(source=source_text) if source_text else NO_SOURCE_INPUT
         response = self._client.responses.parse(
             model=self._model,
@@ -88,6 +99,33 @@ class GrammarLessonGenerator:
         if response.output_parsed is None:
             raise LLMResponseError("The model did not return a valid grammar lesson.")
         return clean_grammar_lesson(response.output_parsed)
+
+    def write_replacements(
+        self,
+        topic: str,
+        source_text: str,
+        learner: LearnerProfile,
+        rejected: list[RejectedExercise],
+    ) -> list[GrammarExercise]:
+        rejected_text = "\n\n".join(
+            f"<rejected type={item.exercise.type}>\n"
+            f"Question: {item.exercise.question}\n"
+            f"Answer: {item.exercise.answer}\n"
+            f"Problem: {item.problem}\n"
+            f"</rejected>"
+            for item in rejected
+        )
+        source_part = SOURCE_TEMPLATE.format(source=source_text) if source_text else NO_SOURCE_INPUT
+        response = self._client.responses.parse(
+            model=self._model,
+            instructions=self._instructions(topic, learner),
+            input=REPLACEMENT_TEMPLATE.format(rejected=rejected_text, source_part=source_part),
+            text_format=GrammarExercises,
+        )
+        if response.output_parsed is None:
+            raise LLMResponseError("The model did not return valid replacement exercises.")
+        exercises = [_normalize_blanks(exercise) for exercise in response.output_parsed.exercises]
+        return [exercise for exercise in exercises if is_valid_exercise(exercise)]
 
 
 def clean_grammar_lesson(lesson: GrammarLesson) -> GrammarLesson:

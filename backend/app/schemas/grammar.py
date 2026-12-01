@@ -70,3 +70,25 @@ class AnswerJudgement(BaseModel):
 
 class AnswerJudgements(BaseModel):
     judgements: list[AnswerJudgement]
+
+
+# --- Verification (Phase 4) ---
+
+
+class ExerciseCheck(BaseModel):
+    index: int
+    is_correct: bool
+    problem: str = Field(description="Empty if the exercise is correct, otherwise one sentence")
+
+
+class ExerciseChecks(BaseModel):
+    checks: list[ExerciseCheck]
+
+
+class GrammarExercises(BaseModel):
+    exercises: list[GrammarExercise]
+
+
+class RejectedExercise(BaseModel):
+    exercise: GrammarExercise
+    problem: str
