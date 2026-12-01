@@ -19,6 +19,12 @@ from app.schemas.writing import WritingEvaluation, WritingSubmission, WritingTas
 from app.services.content_service import find_content, get_or_create_content
 from app.services.day_content_generator import DayContentGenerator
 from app.services.grammar_grader import GrammarGrader
+from app.services.mistake_recorder import (
+    mistakes_from_grammar,
+    mistakes_from_quiz,
+    mistakes_from_writing,
+    save_mistakes,
+)
 from app.services.quiz_grader import grade_vocabulary_quiz
 from app.services.writing_service import WritingService
 
@@ -103,7 +109,10 @@ def grade_quiz(
         )
 
     quiz = VocabularyQuiz.model_validate(content.payload["quiz"])
-    return grade_vocabulary_quiz(quiz, answers)
+    result = grade_vocabulary_quiz(quiz, answers)
+    save_mistakes(session, mistakes_from_quiz(unit_id, result))
+    return result
+
 
 @router.post("/units/{unit_id}/days/2/exercises/grade", response_model=GrammarResult)
 def grade_grammar_exercises(
@@ -123,12 +132,15 @@ def grade_grammar_exercises(
 
     lesson = GrammarLesson.model_validate(content.payload["lesson"])
     try:
-        return grader.grade(lesson, body.answers, unit.grammar_topic, config.learner)
+        result = grader.grade(lesson, body.answers, unit.grammar_topic, config.learner)
     except LLMResponseError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The AI service could not check your answers. Please try again.",
         ) from exc
+
+    save_mistakes(session, mistakes_from_grammar(unit_id, result))
+    return result
 
 
 @router.post("/units/{unit_id}/days/5/evaluate", response_model=WritingEvaluation)
@@ -149,9 +161,14 @@ def evaluate_writing(
 
     task = WritingTask.model_validate(content.payload)
     try:
-        return writing.evaluate(task, body.text, config.learner)
+        evaluation = writing.evaluate(task, body.text, config.learner)
     except LLMResponseError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The AI service could not evaluate your text. Please try again.",
         ) from exc
+
+    save_mistakes(
+        session, mistakes_from_writing(unit_id, task.prompt.title, evaluation.review)
+    )
+    return evaluation

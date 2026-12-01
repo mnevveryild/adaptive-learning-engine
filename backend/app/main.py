@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
-from app.api.routes import content, feedback, health, units
+from app.api.routes import content, feedback, health, mistakes, units
 from app.core.config_loader import load_app_config
 from app.core.paths import CONFIG_DIR, DATABASE_PATH
 from app.db.session import create_db_engine
@@ -28,6 +28,7 @@ def create_app(config_dir: Path = CONFIG_DIR, database_path: Path = DATABASE_PAT
     app.include_router(units.router)
     app.include_router(content.router)
     app.include_router(feedback.router)
+    app.include_router(mistakes.router)
     return app
 
 
