@@ -1,12 +1,17 @@
 <header class="app-header">
-  <h1>English Learning Assistant</h1>
-  <p class="status" [class]="status()">
-    @switch (status()) {
-      @case ('checking') { Checking the backend... }
-      @case ('online') { Backend is running }
-      @case ('offline') { Backend is not reachable. Start it with uvicorn on port 8000. }
-    }
-  </p>
+  <div class="bar">
+    <a class="brand" routerLink="/units">
+      <span class="logo" aria-hidden="true">🦉</span>
+      <span class="name">English Learning Assistant</span>
+    </a>
+    <p class="status" [class]="status()">
+      @switch (status()) {
+        @case ('checking') { Checking the backend... }
+        @case ('online') { Backend is running }
+        @case ('offline') { Backend is not reachable. Start it with uvicorn on port 8000. }
+      }
+    </p>
+  </div>
 
   <nav class="menu" aria-label="Main">
     <a routerLink="/units" routerLinkActive="active">Units</a>

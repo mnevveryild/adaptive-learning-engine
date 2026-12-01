@@ -1,53 +1,57 @@
 .hint {
-  color: #57606a;
+  color: var(--muted);
 }
 
 label {
   display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 600;
-}
-
-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.6rem;
-  font: inherit;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
+  margin-bottom: 0.4rem;
+  font-weight: 800;
 }
 
 .counter {
-  margin: 0.2rem 0 1rem;
-  color: #57606a;
+  margin: 0.3rem 0 1rem;
+  color: var(--muted);
   font-size: 0.85rem;
-}
-
-.error {
-  color: #b42318;
+  font-weight: 700;
 }
 
 .result {
-  margin-top: 1.5rem;
+  margin-top: 2rem;
+  animation: rise 0.4s ease both;
+}
+
+.good,
+.bad {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 1.2rem;
+  font-size: 1.2rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
 .good {
-  color: #1a7f37;
+  background: var(--green-soft);
+  border-color: var(--green);
 }
 
 .bad {
-  color: #b42318;
+  background: var(--red-soft);
+  border-color: var(--red);
 }
 
 .label {
-  margin: 1rem 0 0.3rem;
-  font-weight: 600;
+  margin: 1.1rem 0 0.4rem;
+  font-weight: 800;
 }
 
 .corrected {
   margin: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid #1a7f37;
-  border-radius: 8px;
-  background: #fff;
+  padding: 0.9rem 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: var(--green-soft);
+  border: 2px solid var(--green);
+  border-bottom-width: 6px;
+  border-radius: var(--radius);
 }

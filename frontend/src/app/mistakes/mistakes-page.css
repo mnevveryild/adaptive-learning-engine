@@ -2,23 +2,25 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .filters label {
   display: flex;
+  flex: 1 1 14rem;
   flex-direction: column;
-  gap: 0.2rem;
-  font-weight: 600;
+  gap: 0.3rem;
   font-size: 0.9rem;
+  font-weight: 800;
 }
 
 .count {
-  color: #57606a;
-}
-
-.error {
-  color: #b42318;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .mistakes {
@@ -28,28 +30,43 @@
 }
 
 .mistakes li {
-  margin: 0.5rem 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid #d0d7de;
-  border-left: 4px solid #b42318;
-  border-radius: 8px;
-  background: #fff;
+  margin: 0.7rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--red);
+  border-radius: var(--radius);
+  animation: rise 0.35s ease both;
 }
 
 .mistakes p {
-  margin: 0.2rem 0;
+  margin: 0.25rem 0;
 }
 
 .meta {
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .question {
-  font-weight: 600;
+  font-weight: 800;
+}
+
+del {
+  text-decoration-color: var(--red-deep);
+  text-decoration-thickness: 2px;
+}
+
+ins {
+  padding: 0 0.3rem;
+  font-weight: 800;
+  text-decoration: none;
+  background: var(--mint);
+  border-radius: 6px;
 }
 
 .explanation {
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }

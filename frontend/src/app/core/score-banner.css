@@ -1,0 +1,59 @@
+.banner {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--tone-soft);
+  border: 2px solid var(--tone);
+  border-bottom-width: 6px;
+  border-radius: var(--radius);
+  animation: rise 0.4s ease both;
+}
+
+.great {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+
+.ok {
+  --tone: var(--yellow);
+  --tone-soft: var(--yellow-soft);
+}
+
+.low {
+  --tone: var(--orange);
+  --tone-soft: var(--orange-soft);
+}
+
+h4 {
+  margin: 0;
+  font-size: 1.7rem;
+}
+
+.message {
+  margin: 0.2rem 0 0.8rem;
+  font-weight: 700;
+}
+
+.bar {
+  height: 1rem;
+  overflow: hidden;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+
+.fill {
+  height: 100%;
+  background: var(--tone);
+  border-radius: 999px;
+  animation: grow 0.8s ease both;
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+
+.extra:not(:empty) {
+  margin-top: 0.75rem;
+}

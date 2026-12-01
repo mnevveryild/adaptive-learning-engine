@@ -1,0 +1,10 @@
+<section [class]="'banner ' + tone()">
+  <div class="top">
+    <h4>{{ title() }}: {{ score() }} / {{ total() }}</h4>
+    <p class="message">{{ message() }}</p>
+  </div>
+  <div class="bar" role="img" [attr.aria-label]="percent() + ' percent'">
+    <div class="fill" [style.width.%]="percent()"></div>
+  </div>
+  <div class="extra"><ng-content /></div>
+</section>

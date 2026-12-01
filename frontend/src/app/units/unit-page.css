@@ -1,30 +1,126 @@
-.error {
-  color: #b42318;
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.9rem;
+  text-decoration: none;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
+.back:hover {
+  background: var(--green-soft);
+}
+
+.hero {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background: var(--green-soft);
+  border: 2px solid var(--green);
+  border-bottom-width: 6px;
+  border-radius: var(--radius);
+}
+
+.hero h2 {
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
+}
+
+.topic {
+  margin: 0;
+}
+
+.chip {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--yellow);
+  border-radius: 999px;
+}
+
+/* The six days are a path: each stop has its own color of the palette. */
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 2rem;
 }
 
 .tabs a {
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-  background: #fff;
-  color: inherit;
+  align-items: center;
+  padding: 0.7rem 0.3rem 0.6rem;
+  text-align: center;
   text-decoration: none;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: var(--radius);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 
-.tabs a small {
-  color: #57606a;
+.tabs a:nth-child(1) {
+  --accent: var(--green);
+}
+.tabs a:nth-child(2) {
+  --accent: var(--orange);
+}
+.tabs a:nth-child(3) {
+  --accent: var(--yellow);
+}
+.tabs a:nth-child(4) {
+  --accent: var(--lime);
+}
+.tabs a:nth-child(5) {
+  --accent: var(--red);
+}
+.tabs a:nth-child(6) {
+  --accent: var(--mint);
+}
+
+.tabs a:hover {
+  transform: translateY(-3px);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin-bottom: 0.3rem;
+  font-size: 1.4rem;
+  background: var(--accent);
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.day {
+  font-weight: 800;
+}
+
+.tabs small {
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 .tabs a.active {
-  border-color: #0969da;
-  background: #ddf4ff;
+  background: color-mix(in srgb, var(--accent) 30%, white);
+  border-color: var(--accent);
+}
+
+.tabs a.active .icon {
+  transform: scale(1.15);
+}
+
+@media (max-width: 600px) {
+  .tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

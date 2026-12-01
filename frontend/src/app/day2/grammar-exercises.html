@@ -1,7 +1,7 @@
 @if (result(); as result) {
   <section class="result" aria-live="polite">
-    <h4>Score: {{ result.score }} / {{ result.total }}</h4>
-    <ul>
+    <app-score-banner [score]="result.score" [total]="result.total" />
+    <ul class="answers">
       @for (item of result.results; track item.index) {
         <li [class.correct]="item.is_correct" [class.wrong]="!item.is_correct">
           <span class="mark">{{ item.is_correct ? '✓' : '✗' }}</span>
@@ -19,7 +19,7 @@
         </li>
       }
     </ul>
-    <button type="button" (click)="tryAgain()">Try again</button>
+    <button type="button" class="secondary" (click)="tryAgain()">Try again</button>
   </section>
 } @else {
   <form (submit)="$event.preventDefault(); submit()">

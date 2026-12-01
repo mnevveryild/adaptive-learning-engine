@@ -5,9 +5,11 @@ import { ApiService } from '../core/api.service';
 import { fill, withValueAt } from '../core/answers';
 import { errorMessage } from '../core/errors';
 import { QuizAnswers, QuizResult, VocabularyQuiz } from '../core/models';
+import { ScoreBanner } from '../core/score-banner';
 
 @Component({
   selector: 'app-vocabulary-quiz',
+  imports: [ScoreBanner],
   templateUrl: './vocabulary-quiz.html',
   styleUrl: './vocabulary-quiz.css'
 })

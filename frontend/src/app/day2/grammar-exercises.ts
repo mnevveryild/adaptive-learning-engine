@@ -6,10 +6,11 @@ import { fill, withValueAt } from '../core/answers';
 import { errorMessage } from '../core/errors';
 import { GrammarExercise, GrammarResult } from '../core/models';
 import { RichText } from '../core/rich-text';
+import { ScoreBanner } from '../core/score-banner';
 
 @Component({
   selector: 'app-grammar-exercises',
-  imports: [RichText],
+  imports: [RichText, ScoreBanner],
   templateUrl: './grammar-exercises.html',
   styleUrl: './grammar-exercises.css'
 })

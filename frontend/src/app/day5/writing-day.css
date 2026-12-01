@@ -1,9 +1,10 @@
 .task {
   margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-  background: #fff;
+  padding: 1.25rem 1.5rem;
+  background: var(--yellow-soft);
+  border: 2px solid var(--yellow);
+  border-bottom-width: 6px;
+  border-radius: var(--radius);
 }
 
 .task h3 {
@@ -12,42 +13,42 @@
 
 .label {
   margin-bottom: 0.2rem;
-  font-weight: 600;
+  font-weight: 800;
+}
+
+.task ul {
+  margin: 0.2rem 0 0.8rem;
+  padding-left: 1.3rem;
 }
 
 .facts {
-  color: #57606a;
+  margin-bottom: 0;
 }
 
 label[for='writing-text'] {
   display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 600;
+  margin-bottom: 0.4rem;
+  font-weight: 800;
 }
 
-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0.6rem;
-  font: inherit;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-}
-
+/* The word counter is a pill: green inside the limit, orange outside. */
 .counter {
-  margin: 0.3rem 0 1rem;
+  display: inline-block;
+  margin: 0.6rem 0 1rem;
+  padding: 0.2rem 0.9rem;
   font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
 .counter.ok {
-  color: #1a7f37;
+  background: var(--green-soft);
+  border-color: var(--green);
 }
 
 .counter.short,
 .counter.long {
-  color: #9a6700;
-}
-
-.error {
-  color: #b42318;
+  background: var(--orange-soft);
+  border-color: var(--orange);
 }

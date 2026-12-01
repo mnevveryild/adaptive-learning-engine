@@ -3,10 +3,11 @@ import { Component, computed, input, output } from '@angular/core';
 import { IssueList } from '../core/issue-list';
 import { WritingEvaluation } from '../core/models';
 import { RichText } from '../core/rich-text';
+import { ScoreBanner } from '../core/score-banner';
 
 @Component({
   selector: 'app-writing-result',
-  imports: [IssueList, RichText],
+  imports: [IssueList, RichText, ScoreBanner],
   templateUrl: './writing-result.html',
   styleUrl: './writing-result.css'
 })

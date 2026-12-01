@@ -13,7 +13,7 @@
   <p class="summary"><app-rich-text [text]="payload().lesson.explanation.summary" /></p>
 
   <h4>Rules</h4>
-  <ul>
+  <ul class="rules">
     @for (rule of payload().lesson.explanation.rules; track $index) {
       <li><app-rich-text [text]="rule" /></li>
     }

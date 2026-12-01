@@ -1,34 +1,73 @@
 .sources {
-  color: #57606a;
+  display: inline-block;
+  padding: 0.2rem 0.9rem;
+  color: var(--muted);
   font-size: 0.85rem;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
 .lesson {
   margin-bottom: 2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-  background: #fff;
+  padding: 1.25rem 1.5rem;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-bottom: 6px solid var(--orange);
+  border-radius: var(--radius);
 }
 
 .summary {
   margin-top: 0;
+  padding: 0.9rem 1.1rem;
   font-size: 1.05rem;
+  background: var(--yellow-soft);
+  border-left: 6px solid var(--yellow);
+  border-radius: var(--radius-small);
 }
 
 .lesson h4 {
-  margin: 1rem 0 0.4rem;
+  margin: 1.25rem 0 0.6rem;
+  font-size: 1.1rem;
 }
 
 .lesson ul {
   margin: 0;
-  padding-left: 1.2rem;
+  padding: 0;
+  list-style: none;
 }
 
-.lesson li {
-  margin: 0.3rem 0;
+/* Rules are numbered with green circles. */
+.rules {
+  counter-reset: rule;
 }
 
-.examples {
+.rules li {
+  display: flex;
+  gap: 0.8rem;
+  margin: 0.6rem 0;
+  counter-increment: rule;
+}
+
+.rules li::before {
+  content: counter(rule);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  font-weight: 800;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+/* Examples look like speech bubbles. */
+.examples li {
+  display: inline-block;
+  margin: 0.3rem 0.4rem 0.3rem 0;
+  padding: 0.4rem 0.9rem;
   font-style: italic;
+  background: var(--green-soft);
+  border: 2px solid var(--mint);
+  border-radius: 1rem 1rem 1rem 0.2rem;
 }

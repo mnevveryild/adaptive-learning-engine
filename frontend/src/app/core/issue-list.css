@@ -5,33 +5,54 @@
 }
 
 .issues li {
-  margin: 0.5rem 0;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid #d0d7de;
-  border-left-width: 4px;
-  border-radius: 8px;
-  background: #fff;
+  margin: 0.6rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-left-width: 8px;
+  border-radius: var(--radius-small);
 }
 
 .issues li.error {
-  border-left-color: #b42318;
+  background: var(--red-soft);
+  border-color: var(--red);
 }
 
 .issues li.suggestion {
-  border-left-color: #9a6700;
+  background: var(--yellow-soft);
+  border-color: var(--yellow);
 }
 
 .issues p {
-  margin: 0.2rem 0;
+  margin: 0.25rem 0;
+}
+
+del {
+  text-decoration-color: var(--red-deep);
+  text-decoration-thickness: 2px;
+}
+
+ins {
+  padding: 0 0.3rem;
+  font-weight: 800;
+  text-decoration: none;
+  background: var(--mint);
+  border-radius: 6px;
 }
 
 .tag {
-  color: #57606a;
-  font-size: 0.8rem;
+  display: inline-block;
+  padding: 0 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
 .explanation {
-  color: #57606a;
+  color: var(--muted);
   font-size: 0.9rem;
 }

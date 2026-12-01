@@ -1,16 +1,19 @@
-<h2>Units</h2>
+<h2>Your units</h2>
+<p class="intro">Pick a unit. Each one is a six-day plan: words, grammar, reading, listening, writing and speaking.</p>
 
 @if (loading()) {
-  <p>Loading units...</p>
+  <p class="loading">Loading units...</p>
 } @else if (failed()) {
   <p class="error">The units could not be loaded. Is the backend running?</p>
 } @else {
   <ul class="cards">
-    @for (unit of units(); track unit.id) {
-      <li>
-        <a class="card" [routerLink]="['/units', unit.id]">
+    @for (unit of units(); track unit.id; let i = $index) {
+      <li [style.animation-delay.ms]="i * 60">
+        <a class="card" [class]="'card tone-' + (i % 5)" [routerLink]="['/units', unit.id]">
+          <span class="number" aria-hidden="true">{{ i + 1 }}</span>
           <strong>{{ unit.title }}</strong>
-          <span>{{ unit.grammar_topic }}</span>
+          <span class="topic">{{ unit.grammar_topic }}</span>
+          <span class="go">Start learning &rarr;</span>
         </a>
       </li>
     }

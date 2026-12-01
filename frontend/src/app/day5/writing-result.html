@@ -1,8 +1,7 @@
 <section class="result" aria-live="polite">
-  <h4>
-    Overall score: {{ evaluation().overall_score }} / 100
-    <small>estimated level: {{ evaluation().review.estimated_level }}</small>
-  </h4>
+  <app-score-banner title="Overall score" [score]="evaluation().overall_score" [total]="100">
+    <span class="level">Estimated level: <strong>{{ evaluation().review.estimated_level }}</strong></span>
+  </app-score-banner>
 
   <p [class.ok]="evaluation().within_word_limit" [class.warn]="!evaluation().within_word_limit">
     {{ evaluation().word_count }} words (limit
@@ -50,5 +49,5 @@
     </ul>
   }
 
-  <button type="button" (click)="edit.emit()">Edit my text and check again</button>
+  <button type="button" class="secondary" (click)="edit.emit()">Edit my text and check again</button>
 </section>
