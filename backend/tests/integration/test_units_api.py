@@ -38,5 +38,3 @@ def test_get_learner(client: TestClient) -> None:
         "feedback_language": "tr",
         "words_per_unit": 30,
     }
-
-

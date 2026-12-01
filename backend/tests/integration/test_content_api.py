@@ -16,12 +16,16 @@ class FakeDayContentGenerator:
     def __init__(self) -> None:
         self.calls: list[tuple[str, int, str]] = []
         self.error: Exception | None = None
+        self.version = "v1"
+        self.payload: dict[str, Any] = {"items": [{"word": "passport"}]}
+    def version_for(self, day: int) -> str:
+        return self.version
 
     def generate(self, unit: Unit, day: int, learner: LearnerProfile) -> dict[str, Any]:
         self.calls.append((unit.id, day, learner.level))
         if self.error is not None:
             raise self.error
-        return {"items": [{"word": "passport"}]}
+        return self.payload
 
 
 @pytest.fixture
@@ -80,3 +84,64 @@ def test_failed_generation_returns_502_and_saves_nothing(
     assert failed.status_code == 502
     assert retried.status_code == 200
     assert len(fake_generator.calls) == 2
+
+
+def test_content_is_regenerated_when_version_changes(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    client.get(URL)
+
+    fake_generator.version = "v2"
+    client.get(URL)
+    client.get(URL)
+
+    assert len(fake_generator.calls) == 2
+
+
+def test_old_content_is_served_when_regeneration_fails(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    first = client.get(URL)
+
+    fake_generator.version = "v2"
+    fake_generator.error = LLMResponseError("broken output")
+    second = client.get(URL)
+
+    assert second.status_code == 200
+    assert second.json() == first.json()
+    assert len(fake_generator.calls) == 2
+
+
+
+QUIZ_PAYLOAD = {
+    "quiz": {
+        "matching": [{"english": "passport", "turkish": "pasaport"}],
+        "multiple_choice": [],
+        "fill_in_blank": [{"sentence": "Show your _____.", "answer": "boarding pass"}],
+    }
+}
+GRADE_URL = "/api/v1/units/travel/days/1/quiz/grade"
+
+
+def test_quiz_is_graded_against_the_saved_lesson(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    fake_generator.payload = QUIZ_PAYLOAD
+    client.get(URL)
+
+    response = client.post(
+        GRADE_URL,
+        json={"matching": {"passport": "pasaport"}, "fill_in_blank": ["boarding-pass"]},
+    )
+
+    assert response.status_code == 200
+    assert (response.json()["score"], response.json()["total"]) == (2, 2)
+
+
+def test_grading_without_a_lesson_returns_404(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    response = client.post(GRADE_URL, json={})
+
+    assert response.status_code == 404
+    assert fake_generator.calls == []

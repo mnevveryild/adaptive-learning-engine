@@ -1,3 +1,4 @@
+import unicodedata
 from collections.abc import Iterator
 
 from openai import OpenAI
@@ -6,7 +7,7 @@ from app.core.exceptions import LLMResponseError
 from app.schemas.curriculum import FeedbackLanguage, LearnerProfile, Unit
 from app.schemas.vocabulary import VocabularyItem, VocabularyLesson, WordChoice, WordSelection
 
-PROMPT_VERSION = "vocabulary-v2"
+PROMPT_VERSION = "vocabulary-v3"
 BATCH_SIZE = 10
 MIN_COVERAGE = 0.8
 
@@ -47,6 +48,8 @@ Rules:
 3. "example_sentence" must use the word naturally and must be about the unit topic.
 4. Write "usage_note" in {language}: one sentence about when or where the word is \
 typically used.
+5. Write "quiz_sentence": a NEW sentence about the unit topic, different from the \
+example, that contains the word EXACTLY as given (same spelling, no other form).
 """
 
 
@@ -93,11 +96,14 @@ class VocabularyGenerator:
         if response.output_parsed is None:
             raise LLMResponseError("The model did not return valid vocabulary cards.")
         requested = {normalize_word(w.word) for w in words}
-        return [item for item in response.output_parsed.items if normalize_word(item.word) in requested]
+        return [
+            item for item in response.output_parsed.items if normalize_word(item.word) in requested
+        ]
 
 
 def normalize_word(word: str) -> str:
     return " ".join(word.lower().replace("-", " ").split())
+
 
 def _batches(words: list[WordChoice], size: int) -> Iterator[list[WordChoice]]:
     for start in range(0, len(words), size):
@@ -113,11 +119,29 @@ def remove_duplicate_words(words: list[WordChoice]) -> list[WordChoice]:
             unique.append(word)
     return unique
 
+def contains_non_latin_letters(text: str) -> bool:
+    return any(
+        char.isalpha() and not unicodedata.name(char, "").startswith("LATIN") for char in text
+    )
+
+
+def _is_clean(item: VocabularyItem) -> bool:
+    fields = [
+        item.word,
+        item.definition,
+        item.turkish_meaning,
+        item.example_sentence,
+        item.usage_note,
+        item.quiz_sentence,
+    ]
+    return not any(contains_non_latin_letters(field) for field in fields)
 
 def clean_vocabulary_lesson(lesson: VocabularyLesson, word_count: int) -> VocabularyLesson:
     seen: set[str] = set()
     unique_items = []
     for item in lesson.items:
+        if not _is_clean(item):
+            continue
         if normalize_word(item.word) not in seen:
             seen.add(normalize_word(item.word))
             unique_items.append(item)
