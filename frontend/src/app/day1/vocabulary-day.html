@@ -1,0 +1,19 @@
+<h3>Words ({{ payload().vocabulary.items.length }})</h3>
+
+<ul class="words">
+  @for (item of payload().vocabulary.items; track item.word) {
+    <li class="word">
+      <header>
+        <strong>{{ item.word }}</strong>
+        <span class="pos">{{ item.part_of_speech }}</span>
+      </header>
+      <p class="turkish">{{ item.turkish_meaning }}</p>
+      <p>{{ item.definition }}</p>
+      <p class="example">&ldquo;{{ item.example_sentence }}&rdquo;</p>
+      <p class="note">{{ item.usage_note }}</p>
+    </li>
+  }
+</ul>
+
+<h3>Quiz</h3>
+<app-vocabulary-quiz [unitId]="unitId()" [quiz]="payload().quiz" />

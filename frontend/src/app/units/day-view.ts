@@ -2,11 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, input, signal } from '@angular/core';
 
 import { ApiService } from '../core/api.service';
-import { DayContent } from '../core/models';
+import { errorMessage } from '../core/errors';
+import { Day1Payload, DayContent } from '../core/models';
+import { VocabularyDay } from '../day1/vocabulary-day';
 
 /** Loads one day of one unit. The real day screens replace the raw JSON in later steps. */
 @Component({
   selector: 'app-day-view',
+  imports: [VocabularyDay],
   templateUrl: './day-view.html',
   styleUrl: './day-view.css'
 })
@@ -48,16 +51,11 @@ export class DayView {
     this.attempt.update((n) => n + 1);
   }
 
+  protected day1(content: DayContent): Day1Payload {
+    return content.payload as unknown as Day1Payload;
+  }
+
   protected json(content: DayContent): string {
     return JSON.stringify(content.payload, null, 2);
   }
-}
-
-/** The backend's own message (FastAPI puts it in `detail`) is already written for the user. */
-function errorMessage(error: HttpErrorResponse): string {
-  if (error.status === 0) {
-    return 'The backend is not reachable. Is it running?';
-  }
-  const detail = error.error?.detail;
-  return typeof detail === 'string' ? detail : 'Something went wrong. Please try again.';
 }

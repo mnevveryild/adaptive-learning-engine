@@ -14,3 +14,61 @@ export interface DayContent {
   payload: Record<string, unknown>;
   created_at: string;
 }
+
+// --- Day 1: vocabulary and quiz (backend/app/schemas/vocabulary.py and quiz.py) ---
+export interface VocabularyItem {
+  word: string;
+  part_of_speech: string;
+  definition: string;
+  turkish_meaning: string;
+  example_sentence: string;
+  usage_note: string;
+  quiz_sentence: string;
+}
+
+export interface MatchingPair {
+  english: string;
+  turkish: string;
+}
+
+export interface MultipleChoiceQuestion {
+  prompt: string;
+  options: string[];
+  answer: string;
+}
+
+export interface FillInBlankQuestion {
+  sentence: string;
+  answer: string;
+}
+
+export interface VocabularyQuiz {
+  matching: MatchingPair[];
+  multiple_choice: MultipleChoiceQuestion[];
+  fill_in_blank: FillInBlankQuestion[];
+}
+
+export interface Day1Payload {
+  vocabulary: { items: VocabularyItem[] };
+  quiz: VocabularyQuiz;
+}
+
+export interface QuizAnswers {
+  matching: Record<string, string>;
+  multiple_choice: (string | null)[];
+  fill_in_blank: (string | null)[];
+}
+
+export interface QuestionResult {
+  section: 'matching' | 'multiple_choice' | 'fill_in_blank';
+  question: string;
+  given_answer: string | null;
+  correct_answer: string;
+  is_correct: boolean;
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  results: QuestionResult[];
+}

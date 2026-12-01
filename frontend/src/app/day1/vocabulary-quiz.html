@@ -1,0 +1,80 @@
+@if (result(); as result) {
+  <section class="result" aria-live="polite">
+    <h4>Score: {{ result.score }} / {{ result.total }}</h4>
+    <ul>
+      @for (item of result.results; track $index) {
+        <li [class.correct]="item.is_correct" [class.wrong]="!item.is_correct">
+          <span class="mark">{{ item.is_correct ? '✓' : '✗' }}</span>
+          <div>
+            <p class="question">{{ item.question }}</p>
+            <p>Your answer: {{ item.given_answer ?? '(no answer)' }}</p>
+            @if (!item.is_correct) {
+              <p>Correct answer: <strong>{{ item.correct_answer }}</strong></p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <button type="button" (click)="tryAgain()">Try again</button>
+  </section>
+} @else {
+  <form (submit)="$event.preventDefault(); submit()">
+    @if (quiz().matching.length) {
+      <fieldset>
+        <legend>1. Match the words with their Turkish meanings</legend>
+        @for (pair of quiz().matching; track pair.english) {
+          <div class="row">
+            <label [for]="'match-' + $index">{{ pair.english }}</label>
+            <select [id]="'match-' + $index" (change)="setMatching(pair.english, $event)">
+              <option value="">Choose...</option>
+              @for (meaning of meanings(); track $index) {
+                <option [value]="meaning">{{ meaning }}</option>
+              }
+            </select>
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (quiz().multiple_choice.length) {
+      <fieldset>
+        <legend>2. Choose the word that fits the definition</legend>
+        @for (question of quiz().multiple_choice; track $index; let i = $index) {
+          <div class="question-block">
+            <p>{{ question.prompt }}</p>
+            @for (option of question.options; track $index) {
+              <label class="option">
+                <input
+                  type="radio"
+                  [name]="'choice-' + i"
+                  [checked]="choices()[i] === option"
+                  (change)="setChoice(i, option)"
+                />
+                {{ option }}
+              </label>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (quiz().fill_in_blank.length) {
+      <fieldset>
+        <legend>3. Fill in the blank</legend>
+        @for (question of quiz().fill_in_blank; track $index; let i = $index) {
+          <div class="question-block">
+            <label [for]="'blank-' + i">{{ question.sentence }}</label>
+            <input [id]="'blank-' + i" type="text" autocomplete="off" (input)="setBlank(i, $event)" />
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (error(); as message) {
+      <p class="error">{{ message }}</p>
+    }
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Checking...' : 'Check answers' }}
+    </button>
+  </form>
+}

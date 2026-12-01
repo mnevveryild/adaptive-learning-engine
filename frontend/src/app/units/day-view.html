@@ -4,5 +4,9 @@
   <p class="error">{{ message }}</p>
   <button type="button" (click)="retry()">Try again</button>
 } @else if (content(); as content) {
-  <pre>{{ json(content) }}</pre>
+  @if (content.day === 1) {
+    <app-vocabulary-day [unitId]="unitId()" [payload]="day1(content)" />
+  } @else {
+    <pre>{{ json(content) }}</pre>
+  }
 }
