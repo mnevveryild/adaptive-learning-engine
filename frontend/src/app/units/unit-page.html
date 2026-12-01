@@ -1,0 +1,26 @@
+<a routerLink="/">&larr; All units</a>
+
+@if (notFound()) {
+  <p class="error">This unit does not exist.</p>
+} @else if (failed()) {
+  <p class="error">The unit could not be loaded. Is the backend running?</p>
+} @else if (unit(); as unit) {
+  <h2>{{ unit.title }}</h2>
+  <p>Grammar: {{ unit.grammar_topic }}</p>
+
+  <nav class="tabs" aria-label="Study days">
+    @for (item of days; track item.day) {
+      <a
+        [routerLink]="['/units', id(), 'days', item.day]"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        Day {{ item.day }}<small>{{ item.label }}</small>
+      </a>
+    }
+  </nav>
+
+  <app-day-view [unitId]="id()" [day]="day()" />
+} @else {
+  <p>Loading...</p>
+}

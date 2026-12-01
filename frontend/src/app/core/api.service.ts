@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Unit } from './models';
+import { DayContent, Unit } from './models';
 
 const API = '/api/v1';
 
@@ -17,5 +17,9 @@ export class ApiService {
 
   unit(id: string): Observable<Unit> {
     return this.http.get<Unit>(`${API}/units/${encodeURIComponent(id)}`);
+  }
+
+  day(unitId: string, day: number): Observable<DayContent> {
+    return this.http.get<DayContent>(`${API}/units/${encodeURIComponent(unitId)}/days/${day}`);
   }
 }
