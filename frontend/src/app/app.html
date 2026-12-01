@@ -1,0 +1,14 @@
+<header class="app-header">
+  <h1>English Learning Assistant</h1>
+  <p class="status" [class]="status()">
+    @switch (status()) {
+      @case ('checking') { Checking the backend... }
+      @case ('online') { Backend is running }
+      @case ('offline') { Backend is not reachable. Start it with uvicorn on port 8000. }
+    }
+  </p>
+</header>
+
+<main>
+  <router-outlet />
+</main>

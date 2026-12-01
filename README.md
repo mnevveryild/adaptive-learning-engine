@@ -81,6 +81,18 @@ units:
     grammar_topic: "Future forms: will vs. going to"
 ```
 
+## Frontend (work in progress)
+
+Angular app in `frontend/`. Needs Node 22.22+ or 24+. In two terminals:
+
+```bash
+cd backend && uv run python -m uvicorn app.main:app --reload
+cd frontend && npm install && npm start      # http://localhost:4200
+```
+
+`ng serve` proxies `/api` and `/health` to the backend (`frontend/proxy.conf.json`), so no CORS setup is needed.
+Run the tests with `npm test -- --watch=false`.
+
 ## Using it
 
 Each day's content is one request away:
