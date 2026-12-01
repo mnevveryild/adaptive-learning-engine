@@ -56,6 +56,20 @@ Open the interactive API docs at http://127.0.0.1:8000/docs.
 
 > On Windows, Smart App Control can block `.exe` launchers, so every command uses `python -m`.
 
+### Run with Docker (instead of the steps above)
+
+Needs Docker with Compose. Put your keys in `.env` (see above), then from the project root:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080 for the app and http://localhost:8000/docs for the API docs.
+The backend applies the database migrations on every start. `config/` (read-only) and
+`data/` (database, optional grammar book) are mounted from your computer, so your data
+stays outside the containers. After editing a YAML file in `config/`, restart with
+`docker compose restart backend`. Stop with `docker compose down`.
+
 ### Optional: grammar book (Day 2)
 
 If you own a grammar book PDF, put it at `data/sources/grammer-in-use.pdf`. Day 2 will then
@@ -125,6 +139,9 @@ uv run python -m evals.run_sentence_feedback_eval   # real API calls: costs cred
 ```
 
 Add packages with `uv add <package>`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs ruff, the backend and frontend tests,
+`alembic check` and a Docker build on every push to `main` and every pull request. It needs no secrets.
 
 ## Known limitations
 

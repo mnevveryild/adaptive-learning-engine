@@ -1,0 +1,30 @@
+# Start everything with:  docker compose up --build
+# Then open http://localhost:8080 (API docs: http://localhost:8000/docs).
+services:
+  backend:
+    build: ./backend
+    # The secrets stay in .env (never in the image). Without the file, the keys are missing.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config:/app/config:ro # edit the YAML files, then restart the backend
+      - ./data:/app/data # database and the optional grammar book PDF
+    ports:
+      - "127.0.0.1:8000:8000" # only your own computer can reach the API directly
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
