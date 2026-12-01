@@ -140,3 +140,52 @@ export interface SpeakingSession {
   words: string[];
   prompt: string;
 }
+
+// --- Day 5: writing (backend/app/schemas/writing.py and feedback.py) ---
+export interface WordLimit {
+  min_words: number;
+  max_words: number;
+}
+
+export interface WritingTask {
+  prompt: { title: string; task: string; guiding_questions: string[] };
+  grammar_focus: string;
+  word_limit: WordLimit;
+}
+
+export interface SentenceIssue {
+  type: 'error' | 'suggestion';
+  category: string;
+  original: string;
+  correction: string;
+  explanation: string;
+}
+
+export interface CriterionScore {
+  score: number;
+  comment: string;
+}
+
+export interface WritingReview {
+  scores: {
+    task_achievement: CriterionScore;
+    grammar: CriterionScore;
+    vocabulary: CriterionScore;
+    organization: CriterionScore;
+  };
+  grammar_focus_used: boolean;
+  grammar_focus_comment: string;
+  issues: SentenceIssue[];
+  strengths: string[];
+  next_steps: string[];
+  improved_text: string;
+  estimated_level: string;
+}
+
+export interface WritingEvaluation {
+  word_count: number;
+  word_limit: WordLimit;
+  within_word_limit: boolean;
+  overall_score: number;
+  review: WritingReview;
+}

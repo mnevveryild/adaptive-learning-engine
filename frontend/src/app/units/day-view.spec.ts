@@ -4,12 +4,16 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { DayView } from './day-view';
 
-const URL = '/api/v1/units/travel/days/5';
+const URL = '/api/v1/units/travel/days/3';
 const CONTENT = {
   unit_id: 'travel',
-  day: 5,
+  day: 3,
   level: 'B1',
-  payload: { message: 'hello lesson' },
+  payload: {
+    skill: 'reading',
+    resources: [{ url: 'https://example.com/a', title: 'hello lesson', reason: 'fits' }],
+    searches: []
+  },
   created_at: '2026-12-01T10:00:00Z'
 };
 
@@ -21,7 +25,7 @@ describe('DayView', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  async function render(day = 5) {
+  async function render(day = 3) {
     const fixture = TestBed.createComponent(DayView);
     fixture.componentRef.setInput('unitId', 'travel');
     fixture.componentRef.setInput('day', day);
@@ -75,7 +79,7 @@ describe('DayView', () => {
   });
 
   it('cancels the old request when the day changes', async () => {
-    const fixture = await render(5);
+    const fixture = await render(3);
     const first = http.expectOne(URL);
 
     fixture.componentRef.setInput('day', 4);
@@ -102,15 +106,15 @@ describe('DayView', () => {
   });
 
   it('shows the resource list for days 3 and 4', async () => {
-    const fixture = await render(3);
-    http.expectOne('/api/v1/units/travel/days/3').flush({
+    const fixture = await render(4);
+    http.expectOne('/api/v1/units/travel/days/4').flush({
       ...CONTENT,
-      day: 3,
-      payload: { skill: 'reading', resources: [], searches: [] }
+      day: 4,
+      payload: { skill: 'listening', resources: [], searches: [] }
     });
     await fixture.whenStable();
 
-    expect(text(fixture)).toContain('Reading practice');
+    expect(text(fixture)).toContain('Listening practice');
   });
 
   it('shows the speaking prompt for day 6', async () => {
@@ -123,5 +127,21 @@ describe('DayView', () => {
     await fixture.whenStable();
 
     expect(text(fixture)).toContain('Speaking practice (30 minutes)');
+  });
+
+  it('shows the writing task for day 5', async () => {
+    const fixture = await render(5);
+    http.expectOne('/api/v1/units/travel/days/5').flush({
+      ...CONTENT,
+      day: 5,
+      payload: {
+        prompt: { title: 'My holiday', task: 'Write about it.', guiding_questions: [] },
+        grammar_focus: 'will',
+        word_limit: { min_words: 5, max_words: 50 }
+      }
+    });
+    await fixture.whenStable();
+
+    expect(text(fixture)).toContain('My holiday');
   });
 });

@@ -1,0 +1,49 @@
+<section class="task">
+  <h3>{{ payload().prompt.title }}</h3>
+  <p>{{ payload().prompt.task }}</p>
+
+  @if (payload().prompt.guiding_questions.length) {
+    <p class="label">Ideas to help you:</p>
+    <ul>
+      @for (question of payload().prompt.guiding_questions; track $index) {
+        <li>{{ question }}</li>
+      }
+    </ul>
+  }
+
+  <p class="facts">
+    Try to use: <strong>{{ payload().grammar_focus }}</strong> &middot; Length:
+    <strong>{{ payload().word_limit.min_words }}&ndash;{{ payload().word_limit.max_words }}</strong>
+    words
+  </p>
+</section>
+
+@if (evaluation(); as evaluation) {
+  <app-writing-result [evaluation]="evaluation" (edit)="edit()" />
+} @else {
+  <form (submit)="$event.preventDefault(); submit()">
+    <label for="writing-text">Your text</label>
+    <textarea
+      id="writing-text"
+      rows="10"
+      [attr.maxlength]="maxChars"
+      [value]="text()"
+      (input)="setText($event)"
+    ></textarea>
+
+    <p class="counter" [class]="limitStatus()">
+      {{ wordCount() }} words
+      @switch (limitStatus()) {
+        @case ('short') { &mdash; a little short, aim for at least {{ payload().word_limit.min_words }} }
+        @case ('long') { &mdash; a little long, aim for at most {{ payload().word_limit.max_words }} }
+      }
+    </p>
+
+    @if (error(); as message) {
+      <p class="error">{{ message }}</p>
+    }
+    <button type="submit" [disabled]="!canSubmit()">
+      {{ submitting() ? 'Checking... this can take a few seconds' : 'Check my writing' }}
+    </button>
+  </form>
+}

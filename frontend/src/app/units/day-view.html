@@ -10,9 +10,9 @@
     <app-grammar-day [unitId]="unitId()" [payload]="day2(content)" />
   } @else if (content.day === 3 || content.day === 4) {
     <app-resources-day [payload]="resources(content)" />
+  } @else if (content.day === 5) {
+    <app-writing-day [unitId]="unitId()" [payload]="writing(content)" />
   } @else if (content.day === 6) {
     <app-speaking-day [payload]="speaking(content)" />
-  } @else {
-    <pre>{{ json(content) }}</pre>
   }
 }

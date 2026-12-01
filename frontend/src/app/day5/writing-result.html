@@ -1,0 +1,62 @@
+<section class="result" aria-live="polite">
+  <h4>
+    Overall score: {{ evaluation().overall_score }} / 100
+    <small>estimated level: {{ evaluation().review.estimated_level }}</small>
+  </h4>
+
+  <p [class.ok]="evaluation().within_word_limit" [class.warn]="!evaluation().within_word_limit">
+    {{ evaluation().word_count }} words (limit
+    {{ evaluation().word_limit.min_words }}&ndash;{{ evaluation().word_limit.max_words }}):
+    {{ evaluation().within_word_limit ? 'within the limit' : 'outside the limit' }}
+  </p>
+
+  <ul class="criteria">
+    @for (item of criteria(); track item.name) {
+      <li>
+        <strong>{{ item.name }}: {{ item.score }} / 5</strong>
+        <p><app-rich-text [text]="item.comment" /></p>
+      </li>
+    }
+  </ul>
+
+  <p class="focus">
+    <strong>Grammar focus {{ evaluation().review.grammar_focus_used ? 'used ✓' : 'not used ✗' }}.</strong>
+    <app-rich-text [text]="evaluation().review.grammar_focus_comment" />
+  </p>
+
+  @if (evaluation().review.strengths.length) {
+    <h5>What you did well</h5>
+    <ul>
+      @for (item of evaluation().review.strengths; track $index) {
+        <li><app-rich-text [text]="item" /></li>
+      }
+    </ul>
+  }
+
+  @if (evaluation().review.issues.length) {
+    <h5>Things to fix</h5>
+    <ul class="issues">
+      @for (issue of evaluation().review.issues; track $index) {
+        <li [class.error]="issue.type === 'error'" [class.suggestion]="issue.type === 'suggestion'">
+          <span class="tag">{{ issue.type }} &middot; {{ issue.category }}</span>
+          <p><del>{{ issue.original }}</del> &rarr; <ins>{{ issue.correction }}</ins></p>
+          <p class="explanation"><app-rich-text [text]="issue.explanation" /></p>
+        </li>
+      }
+    </ul>
+  }
+
+  <h5>Your text, improved</h5>
+  <p class="improved">{{ evaluation().review.improved_text }}</p>
+
+  @if (evaluation().review.next_steps.length) {
+    <h5>Next steps</h5>
+    <ul>
+      @for (item of evaluation().review.next_steps; track $index) {
+        <li><app-rich-text [text]="item" /></li>
+      }
+    </ul>
+  }
+
+  <button type="button" (click)="edit.emit()">Edit my text and check again</button>
+</section>
