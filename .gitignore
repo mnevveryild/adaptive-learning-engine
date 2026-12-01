@@ -12,5 +12,5 @@ __pycache__/
 # Local data
 *.db
 
-
+data/
 data/sources/

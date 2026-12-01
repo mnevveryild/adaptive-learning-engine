@@ -24,21 +24,7 @@ main {
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
   text-decoration: none;
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  font-size: 1.5rem;
-  background: var(--green);
-  border-radius: 50%;
-  border-bottom: 4px solid var(--green-deep);
 }
 
 .name {
