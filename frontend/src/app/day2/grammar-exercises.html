@@ -1,0 +1,63 @@
+@if (result(); as result) {
+  <section class="result" aria-live="polite">
+    <h4>Score: {{ result.score }} / {{ result.total }}</h4>
+    <ul>
+      @for (item of result.results; track item.index) {
+        <li [class.correct]="item.is_correct" [class.wrong]="!item.is_correct">
+          <span class="mark">{{ item.is_correct ? '✓' : '✗' }}</span>
+          <div>
+            <p class="question">{{ item.question }}</p>
+            <p>Your answer: {{ item.given_answer ?? '(no answer)' }}</p>
+            @if (!item.is_correct) {
+              <p>Correct answer: <strong>{{ item.correct_answer }}</strong></p>
+              <p class="note"><app-rich-text [text]="item.explanation" /></p>
+            }
+            @if (item.feedback) {
+              <p class="feedback"><app-rich-text [text]="item.feedback" /></p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    <button type="button" (click)="tryAgain()">Try again</button>
+  </section>
+} @else {
+  <form (submit)="$event.preventDefault(); submit()">
+    @for (exercise of exercises(); track $index; let i = $index) {
+      <fieldset>
+        <legend>{{ i + 1 }}. {{ exercise.instruction }}</legend>
+
+        @if (exercise.type === 'multiple_choice') {
+          <p>{{ exercise.question }}</p>
+          @for (option of exercise.options; track $index) {
+            <label class="option">
+              <input
+                type="radio"
+                [name]="'exercise-' + i"
+                [checked]="answers()[i] === option"
+                (change)="setAnswer(i, option)"
+              />
+              {{ option }}
+            </label>
+          }
+        } @else {
+          <label [for]="'exercise-' + i">{{ exercise.question }}</label>
+          <input
+            [id]="'exercise-' + i"
+            type="text"
+            autocomplete="off"
+            [value]="answers()[i] ?? ''"
+            (input)="setText(i, $event)"
+          />
+        }
+      </fieldset>
+    }
+
+    @if (error(); as message) {
+      <p class="error">{{ message }}</p>
+    }
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Checking... this can take a few seconds' : 'Check answers' }}
+    </button>
+  </form>
+}

@@ -3,13 +3,14 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 
 import { ApiService } from '../core/api.service';
 import { errorMessage } from '../core/errors';
-import { Day1Payload, DayContent } from '../core/models';
+import { Day1Payload, Day2Payload, DayContent } from '../core/models';
 import { VocabularyDay } from '../day1/vocabulary-day';
+import { GrammarDay } from '../day2/grammar-day';
 
 /** Loads one day of one unit. The real day screens replace the raw JSON in later steps. */
 @Component({
   selector: 'app-day-view',
-  imports: [VocabularyDay],
+  imports: [VocabularyDay, GrammarDay],
   templateUrl: './day-view.html',
   styleUrl: './day-view.css'
 })
@@ -53,6 +54,10 @@ export class DayView {
 
   protected day1(content: DayContent): Day1Payload {
     return content.payload as unknown as Day1Payload;
+  }
+
+  protected day2(content: DayContent): Day2Payload {
+    return content.payload as unknown as Day2Payload;
   }
 
   protected json(content: DayContent): string {

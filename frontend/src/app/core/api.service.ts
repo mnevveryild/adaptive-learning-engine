@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { DayContent, QuizAnswers, QuizResult, Unit } from './models';
+import { DayContent, GrammarResult, QuizAnswers, QuizResult, Unit } from './models';
 
 const API = '/api/v1';
 
@@ -27,6 +27,13 @@ export class ApiService {
     return this.http.post<QuizResult>(
       `${API}/units/${encodeURIComponent(unitId)}/days/1/quiz/grade`,
       answers
+    );
+  }
+
+  gradeGrammar(unitId: string, answers: (string | null)[]): Observable<GrammarResult> {
+    return this.http.post<GrammarResult>(
+      `${API}/units/${encodeURIComponent(unitId)}/days/2/exercises/grade`,
+      { answers }
     );
   }
 }

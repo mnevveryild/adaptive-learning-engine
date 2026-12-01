@@ -72,3 +72,49 @@ export interface QuizResult {
   total: number;
   results: QuestionResult[];
 }
+
+// --- Day 2: grammar (backend/app/schemas/grammar.py) ---
+export type ExerciseType =
+  | 'multiple_choice'
+  | 'fill_in_blank'
+  | 'sentence_transformation'
+  | 'error_correction'
+  | 'sentence_completion';
+
+export interface GrammarExplanation {
+  summary: string;
+  rules: string[];
+  examples: string[];
+}
+
+export interface GrammarExercise {
+  type: ExerciseType;
+  instruction: string;
+  question: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface Day2Payload {
+  topic: string;
+  source_units: { number: number; title: string }[];
+  lesson: { explanation: GrammarExplanation; exercises: GrammarExercise[] };
+}
+
+export interface ExerciseResult {
+  index: number;
+  type: ExerciseType;
+  question: string;
+  given_answer: string | null;
+  correct_answer: string;
+  is_correct: boolean;
+  explanation: string;
+  feedback: string | null;
+}
+
+export interface GrammarResult {
+  score: number;
+  total: number;
+  results: ExerciseResult[];
+}

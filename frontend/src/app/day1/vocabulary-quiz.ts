@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 
 import { ApiService } from '../core/api.service';
+import { fill, withValueAt } from '../core/answers';
 import { errorMessage } from '../core/errors';
 import { QuizAnswers, QuizResult, VocabularyQuiz } from '../core/models';
 
@@ -80,17 +81,6 @@ export class VocabularyQuizForm {
     this.blanks.set([]);
     this.result.set(null);
   }
-}
-
-function withValueAt<T>(list: (T | null)[], index: number, value: T | null): (T | null)[] {
-  const next = fill(list, Math.max(list.length, index + 1));
-  next[index] = value;
-  return next;
-}
-
-/** A list of exactly `length` items: missing answers become null (unanswered). */
-function fill<T>(list: (T | null)[], length: number): (T | null)[] {
-  return Array.from({ length }, (_, index) => list[index] ?? null);
 }
 
 function shuffle<T>(items: T[]): T[] {

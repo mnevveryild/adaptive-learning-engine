@@ -1,0 +1,34 @@
+.sources {
+  color: #57606a;
+  font-size: 0.85rem;
+}
+
+.lesson {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.summary {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.lesson h4 {
+  margin: 1rem 0 0.4rem;
+}
+
+.lesson ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.lesson li {
+  margin: 0.3rem 0;
+}
+
+.examples {
+  font-style: italic;
+}
