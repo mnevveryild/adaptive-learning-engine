@@ -4,10 +4,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { DayView } from './day-view';
 
-const URL = '/api/v1/units/travel/days/3';
+const URL = '/api/v1/units/travel/days/5';
 const CONTENT = {
   unit_id: 'travel',
-  day: 3,
+  day: 5,
   level: 'B1',
   payload: { message: 'hello lesson' },
   created_at: '2026-12-01T10:00:00Z'
@@ -21,7 +21,7 @@ describe('DayView', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  async function render(day = 3) {
+  async function render(day = 5) {
     const fixture = TestBed.createComponent(DayView);
     fixture.componentRef.setInput('unitId', 'travel');
     fixture.componentRef.setInput('day', day);
@@ -75,7 +75,7 @@ describe('DayView', () => {
   });
 
   it('cancels the old request when the day changes', async () => {
-    const fixture = await render(3);
+    const fixture = await render(5);
     const first = http.expectOne(URL);
 
     fixture.componentRef.setInput('day', 4);
@@ -99,5 +99,29 @@ describe('DayView', () => {
 
     expect(text(fixture)).toContain('Words (0)');
     expect(text(fixture)).toContain('Quiz');
+  });
+
+  it('shows the resource list for days 3 and 4', async () => {
+    const fixture = await render(3);
+    http.expectOne('/api/v1/units/travel/days/3').flush({
+      ...CONTENT,
+      day: 3,
+      payload: { skill: 'reading', resources: [], searches: [] }
+    });
+    await fixture.whenStable();
+
+    expect(text(fixture)).toContain('Reading practice');
+  });
+
+  it('shows the speaking prompt for day 6', async () => {
+    const fixture = await render(6);
+    http.expectOne('/api/v1/units/travel/days/6').flush({
+      ...CONTENT,
+      day: 6,
+      payload: { duration_minutes: 30, topic: 'Travel', grammar_focus: 'will', words: [], prompt: 'Hi' }
+    });
+    await fixture.whenStable();
+
+    expect(text(fixture)).toContain('Speaking practice (30 minutes)');
   });
 });

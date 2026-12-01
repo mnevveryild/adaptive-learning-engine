@@ -1,0 +1,27 @@
+<h3>{{ heading() }}</h3>
+
+@if (payload().resources.length) {
+  <p class="hint">Open a page, do the activity, and come back tomorrow for the next skill.</p>
+  <ul class="resources">
+    @for (item of payload().resources; track item.url) {
+      <li>
+        <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+        <span class="host">{{ host(item.url) }}</span>
+        <p>{{ item.reason }}</p>
+      </li>
+    }
+  </ul>
+} @else {
+  <p>No suitable pages were found for this unit.</p>
+}
+
+@if (payload().searches.length) {
+  <details>
+    <summary>What was searched ({{ payload().searches.length }})</summary>
+    <ul>
+      @for (query of payload().searches; track $index) {
+        <li>{{ query }}</li>
+      }
+    </ul>
+  </details>
+}

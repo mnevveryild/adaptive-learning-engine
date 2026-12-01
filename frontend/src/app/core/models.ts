@@ -118,3 +118,25 @@ export interface GrammarResult {
   total: number;
   results: ExerciseResult[];
 }
+
+// --- Days 3 and 4: reading and listening resources (backend/app/schemas/resources.py) ---
+export interface Resource {
+  url: string;
+  title: string;
+  reason: string;
+}
+
+export interface ResourceList {
+  skill: 'reading' | 'listening';
+  resources: Resource[];
+  searches: string[];
+}
+
+// --- Day 6: speaking (backend/app/schemas/speaking.py) ---
+export interface SpeakingSession {
+  duration_minutes: number;
+  topic: string;
+  grammar_focus: string;
+  words: string[];
+  prompt: string;
+}

@@ -1,0 +1,31 @@
+<h3>Speaking practice ({{ payload().duration_minutes }} minutes)</h3>
+
+<ol class="steps">
+  <li>Copy the prompt below.</li>
+  <li>Open ChatGPT and start <strong>voice mode</strong>.</li>
+  <li>Paste the prompt, or say it, and start talking.</li>
+</ol>
+
+<p class="facts">
+  Topic: <strong>{{ payload().topic }}</strong> &middot; Grammar focus:
+  <strong>{{ payload().grammar_focus }}</strong>
+</p>
+@if (payload().words.length) {
+  <p class="facts">Words to use: {{ payload().words.join(', ') }}</p>
+} @else {
+  <p class="facts">
+    No Day 1 words are included: this prompt was created before Day 1 was opened.
+  </p>
+}
+
+<div class="actions">
+  <button type="button" (click)="copy()">Copy prompt</button>
+  <span aria-live="polite">
+    @switch (copyState()) {
+      @case ('copied') { Copied! }
+      @case ('failed') { Could not copy. Select the text below and copy it by hand. }
+    }
+  </span>
+</div>
+
+<pre>{{ payload().prompt }}</pre>
