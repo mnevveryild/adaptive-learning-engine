@@ -78,3 +78,20 @@ units:
 
     with pytest.raises(ConfigError, match="Extra inputs"):
         load_app_config(config_dir)
+
+
+def test_sources_file_is_optional(config_dir: Path) -> None:
+    config = load_app_config(config_dir)
+
+    assert config.sources.reading
+
+
+def test_sources_file_is_loaded(config_dir: Path) -> None:
+    (config_dir / "sources.yaml").write_text(
+        "reading: [a.org]\nlistening: [b.org]\n", encoding="utf-8"
+    )
+
+    config = load_app_config(config_dir)
+
+    assert config.sources.reading == ["a.org"]
+    assert config.sources.listening == ["b.org"]

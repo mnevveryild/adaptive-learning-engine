@@ -39,6 +39,22 @@ class Curriculum(BaseModel):
     units: list[Unit] = Field(min_length=1)
 
 
+class ResourceSources(BaseModel):
+    """Trusted sites for Day 3 (reading) and Day 4 (listening)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reading: list[str] = Field(min_length=1)
+    listening: list[str] = Field(min_length=1)
+
+
+DEFAULT_SOURCES = ResourceSources(
+    reading=["learnenglish.britishcouncil.org"],
+    listening=["learnenglish.britishcouncil.org"],
+)
+
+
 class AppConfig(BaseModel):
     learner: LearnerProfile
     curriculum: Curriculum
+    sources: ResourceSources = DEFAULT_SOURCES

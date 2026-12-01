@@ -4,6 +4,7 @@ from functools import lru_cache
 from fastapi import Request
 from openai import OpenAI
 from sqlalchemy.orm import Session
+from tavily import TavilyClient
 
 from app.core.paths import GRAMMAR_BOOK_PATH
 from app.core.settings import Settings
@@ -16,7 +17,10 @@ from app.services.feedback_service import FeedbackService
 from app.services.grammar_generator import GrammarLessonGenerator
 from app.services.grammar_grader import GrammarGrader
 from app.services.grammar_workflow import GrammarLessonWorkflow
+from app.services.resource_agent import ResourceAgent
 from app.services.vocabulary_generator import VocabularyGenerator
+from app.services.writing_service import WritingService
+from app.tools.web_search import TavilySearchTool
 
 
 def get_app_config(request: Request) -> AppConfig:
@@ -53,6 +57,21 @@ def get_grammar_book() -> GrammarBook | None:
 
 
 @lru_cache
+def get_resource_agent() -> ResourceAgent | None:
+    # Optional: without a Tavily key, Days 3 and 4 return a clear error instead.
+    key = get_settings().tavily_api_key
+    if key is None or not key.get_secret_value():
+        return None
+    search_tool = TavilySearchTool(TavilyClient(api_key=key.get_secret_value()))
+    return ResourceAgent(get_openai_client(), get_settings().openai_model, search_tool)
+
+
+@lru_cache
+def get_writing_service() -> WritingService:
+    return WritingService(get_openai_client(), get_settings().openai_model)
+
+
+@lru_cache
 def get_day_content_generator() -> DayContentGenerator:
     client = get_openai_client()
     model = get_settings().openai_model
@@ -63,6 +82,8 @@ def get_day_content_generator() -> DayContentGenerator:
         ),
         unit_matcher=GrammarUnitMatcher(client, model),
         grammar_book=get_grammar_book(),
+        resource_agent=get_resource_agent(),
+        writing_service=get_writing_service(),
     )
 
 

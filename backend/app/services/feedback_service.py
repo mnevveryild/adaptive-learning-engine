@@ -2,7 +2,7 @@ from openai import OpenAI
 
 from app.core.exceptions import LLMResponseError
 from app.schemas.curriculum import FeedbackLanguage, LearnerProfile
-from app.schemas.feedback import SentenceFeedback
+from app.schemas.feedback import SentenceFeedback, SentenceIssue
 
 PROMPT_VERSION = "sentence-feedback-v3"
 
@@ -69,12 +69,14 @@ def _normalize(text: str) -> str:
     return text.replace("\u2019", "'").strip()
 
 
+def is_valid_issue(issue: SentenceIssue, text: str) -> bool:
+    """An issue must change something and point at words that are really in the text."""
+    original = _normalize(issue.original)
+    return original != _normalize(issue.correction) and original.lower() in _normalize(
+        text
+    ).lower()
+
+
 def remove_invalid_issues(feedback: SentenceFeedback, sentence: str) -> SentenceFeedback:
-    normalized_sentence = _normalize(sentence).lower()
-    valid_issues = [
-        issue
-        for issue in feedback.issues
-        if _normalize(issue.original) != _normalize(issue.correction)
-        and _normalize(issue.original).lower() in normalized_sentence
-    ]
+    valid_issues = [issue for issue in feedback.issues if is_valid_issue(issue, sentence)]
     return feedback.model_copy(update={"issues": valid_issues})

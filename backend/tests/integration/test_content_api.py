@@ -3,10 +3,18 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_day_content_generator, get_grammar_grader
+from app.api.deps import get_day_content_generator, get_grammar_grader, get_writing_service
 from app.core.exceptions import LLMResponseError
-from app.schemas.curriculum import LearnerProfile, Unit
+from app.schemas.curriculum import AppConfig, Unit
+from app.schemas.writing import (
+    CriterionScore,
+    CriterionScores,
+    WritingEvaluation,
+    WritingReview,
+    WritingTask,
+)
 from app.services.grammar_grader import GrammarGrader
+from app.services.writing_service import build_evaluation
 
 URL = "/api/v1/units/travel/days/1"
 
@@ -19,11 +27,20 @@ class FakeDayContentGenerator:
         self.error: Exception | None = None
         self.version = "v1"
         self.payload: dict[str, Any] = {"items": [{"word": "passport"}]}
+        self.vocabulary_words: list[str] | None = None
+
     def version_for(self, day: int) -> str:
         return self.version
 
-    def generate(self, unit: Unit, day: int, learner: LearnerProfile) -> dict[str, Any]:
-        self.calls.append((unit.id, day, learner.level))
+    def generate(
+        self,
+        unit: Unit,
+        day: int,
+        config: AppConfig,
+        vocabulary_words: list[str] | None = None,
+    ) -> dict[str, Any]:
+        self.vocabulary_words = vocabulary_words
+        self.calls.append((unit.id, day, config.learner.level))
         if self.error is not None:
             raise self.error
         return self.payload
@@ -206,3 +223,96 @@ def test_grading_grammar_without_a_lesson_returns_404(
 
     assert response.status_code == 404
     assert fake_generator.calls == []
+
+
+class FakeWritingService:
+    def __init__(self) -> None:
+        self.texts: list[str] = []
+
+    def evaluate(self, task: WritingTask, text: str, learner: object) -> WritingEvaluation:
+        self.texts.append(text)
+        return build_evaluation(task, text, EMPTY_REVIEW)
+
+
+EMPTY_REVIEW = WritingReview(
+    scores=CriterionScores(
+        task_achievement=CriterionScore(score=4, comment=""),
+        grammar=CriterionScore(score=4, comment=""),
+        vocabulary=CriterionScore(score=4, comment=""),
+        organization=CriterionScore(score=4, comment=""),
+    ),
+    grammar_focus_used=True,
+    grammar_focus_comment="",
+    issues=[],
+    strengths=[],
+    next_steps=[],
+    improved_text="",
+    estimated_level="B1",
+)
+
+WRITING_TASK = {
+    "prompt": {"title": "My holiday", "task": "Write about it.", "guiding_questions": []},
+    "grammar_focus": "will vs going to",
+    "word_limit": {"min_words": 5, "max_words": 50},
+}
+WRITING_URL = "/api/v1/units/travel/days/5/evaluate"
+TEXT = "Next summer I am going to visit Izmir with my family."
+
+
+@pytest.fixture
+def fake_writing(client: TestClient) -> FakeWritingService:
+    service = FakeWritingService()
+    client.app.dependency_overrides[get_writing_service] = lambda: service
+    return service
+
+
+def test_writing_is_evaluated_after_day_5_is_opened(
+    client: TestClient, fake_generator: FakeDayContentGenerator, fake_writing: FakeWritingService
+) -> None:
+    fake_generator.payload = WRITING_TASK
+    client.get("/api/v1/units/travel/days/5")
+
+    response = client.post(WRITING_URL, json={"text": TEXT})
+
+    assert response.status_code == 200
+    assert response.json()["word_count"] == 11
+    assert response.json()["overall_score"] == 80
+    assert fake_writing.texts == [TEXT]
+
+
+def test_writing_before_day_5_returns_404(
+    client: TestClient, fake_writing: FakeWritingService
+) -> None:
+    response = client.post(WRITING_URL, json={"text": TEXT})
+
+    assert response.status_code == 404
+
+
+def test_too_short_writing_returns_422(
+    client: TestClient, fake_writing: FakeWritingService
+) -> None:
+    response = client.post(WRITING_URL, json={"text": "Too short."})
+
+    assert response.status_code == 422
+
+
+def test_day_6_receives_the_saved_day_1_words(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    fake_generator.payload = {"vocabulary": {"items": [{"word": "passport"}, {"word": "luggage"}]}}
+    client.get(URL)
+
+    response = client.get("/api/v1/units/travel/days/6")
+
+    assert response.status_code == 200
+    assert fake_generator.vocabulary_words == ["passport", "luggage"]
+
+
+def test_day_6_works_without_day_1_and_never_generates_it(
+    client: TestClient, fake_generator: FakeDayContentGenerator
+) -> None:
+    response = client.get("/api/v1/units/travel/days/6")
+
+    assert response.status_code == 200
+    assert fake_generator.vocabulary_words == []
+    assert fake_generator.calls == [("travel", 6, "B1")]

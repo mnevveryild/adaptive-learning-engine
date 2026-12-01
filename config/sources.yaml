@@ -1,0 +1,9 @@
+# Day 3 (Reading) and Day 4 (Listening) resources are searched ONLY in these sources.
+# A source can be a whole site ("site.com") or one section of it ("site.com/elementary/").
+# With a section, only the lesson pages UNDER it are accepted.
+reading:
+  - https://learnenglish.britishcouncil.org/free-resources/general/story-zone/a2-b1
+  - https://linguapress.com/elementary/
+
+listening:
+  - https://www.esl-lab.com/intermediate/

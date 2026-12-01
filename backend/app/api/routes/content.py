@@ -8,16 +8,19 @@ from app.api.deps import (
     get_day_content_generator,
     get_db_session,
     get_grammar_grader,
+    get_writing_service,
 )
-from app.core.exceptions import ConfigError, LLMResponseError
+from app.core.exceptions import ConfigError, LLMResponseError, SearchError
 from app.schemas.content import ContentResponse
 from app.schemas.curriculum import AppConfig, Unit
 from app.schemas.grammar import GrammarAnswers, GrammarLesson, GrammarResult
 from app.schemas.quiz import QuizAnswers, QuizResult, VocabularyQuiz
+from app.schemas.writing import WritingEvaluation, WritingSubmission, WritingTask
 from app.services.content_service import find_content, get_or_create_content
 from app.services.day_content_generator import DayContentGenerator
 from app.services.grammar_grader import GrammarGrader
 from app.services.quiz_grader import grade_vocabulary_quiz
+from app.services.writing_service import WritingService
 
 router = APIRouter(prefix="/api/v1", tags=["content"])
 
@@ -25,6 +28,7 @@ ConfigDep = Annotated[AppConfig, Depends(get_app_config)]
 SessionDep = Annotated[Session, Depends(get_db_session)]
 GeneratorDep = Annotated[DayContentGenerator, Depends(get_day_content_generator)]
 GraderDep = Annotated[GrammarGrader, Depends(get_grammar_grader)]
+WritingDep = Annotated[WritingService, Depends(get_writing_service)]
 
 
 def _find_unit(config: AppConfig, unit_id: str) -> Unit:
@@ -32,6 +36,15 @@ def _find_unit(config: AppConfig, unit_id: str) -> Unit:
     if unit is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
     return unit
+
+
+def _day1_words(session: Session, unit_id: str, level: str) -> list[str]:
+    """Words of the Day 1 lesson, read from the cache only (never triggers generation)."""
+    content = find_content(session, unit_id, 1, level)
+    if content is None:
+        return []
+    items = content.payload.get("vocabulary", {}).get("items", [])
+    return [item["word"] for item in items if "word" in item]
 
 
 @router.get("/units/{unit_id}/days/{day}", response_model=ContentResponse)
@@ -43,6 +56,10 @@ def get_day_content(
     generator: GeneratorDep,
 ) -> ContentResponse:
     unit = _find_unit(config, unit_id)
+    # Day 6 uses the Day 1 words when they exist; other days need no extra input.
+    extra: dict[str, list[str]] = {}
+    if day == 6:
+        extra["vocabulary_words"] = _day1_words(session, unit_id, config.learner.level)
 
     try:
         content = get_or_create_content(
@@ -51,12 +68,17 @@ def get_day_content(
             day,
             config.learner.level,
             version=generator.version_for(day),
-            generate_payload=lambda: generator.generate(unit, day, config.learner),
+            generate_payload=lambda: generator.generate(unit, day, config, **extra),
         )
     except LLMResponseError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The AI service could not create this lesson. Please try again.",
+        ) from exc
+    except SearchError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The web search service is not available. Please try again.",
         ) from exc
     except ConfigError as exc:
         raise HTTPException(
@@ -106,4 +128,30 @@ def grade_grammar_exercises(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The AI service could not check your answers. Please try again.",
+        ) from exc
+
+
+@router.post("/units/{unit_id}/days/5/evaluate", response_model=WritingEvaluation)
+def evaluate_writing(
+    unit_id: str,
+    body: WritingSubmission,
+    config: ConfigDep,
+    session: SessionDep,
+    writing: WritingDep,
+) -> WritingEvaluation:
+    _find_unit(config, unit_id)
+    content = find_content(session, unit_id, 5, config.learner.level)
+    if content is None or "prompt" not in content.payload:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No writing task found for this unit. Open Day 5 first.",
+        )
+
+    task = WritingTask.model_validate(content.payload)
+    try:
+        return writing.evaluate(task, body.text, config.learner)
+    except LLMResponseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The AI service could not evaluate your text. Please try again.",
         ) from exc

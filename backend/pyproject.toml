@@ -17,6 +17,7 @@ dependencies = [
     "pypdf>=7.2.0",
     "pyyaml>=6.0.3",
     "sqlalchemy>=2.1.8",
+    "tavily-python>=0.8.5",
     "uvicorn[standard]>=0.54.0",
 ]
 

@@ -6,7 +6,13 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.exceptions import ConfigError
 from app.core.paths import CONFIG_DIR
-from app.schemas.curriculum import AppConfig, Curriculum, LearnerProfile
+from app.schemas.curriculum import (
+    DEFAULT_SOURCES,
+    AppConfig,
+    Curriculum,
+    LearnerProfile,
+    ResourceSources,
+)
 
 
 def _read_yaml(path: Path) -> Any:
@@ -28,7 +34,13 @@ def _validate[ModelT: BaseModel](path: Path, model: type[ModelT]) -> ModelT:
 
 
 def load_app_config(config_dir: Path = CONFIG_DIR) -> AppConfig:
+    sources_path = config_dir / "sources.yaml"
+    # sources.yaml is optional: without it, the default trusted sites are used.
+    sources = (
+        _validate(sources_path, ResourceSources) if sources_path.is_file() else DEFAULT_SOURCES
+    )
     return AppConfig(
         learner=_validate(config_dir / "learner.yaml", LearnerProfile),
         curriculum=_validate(config_dir / "units.yaml", Curriculum),
+        sources=sources,
     )

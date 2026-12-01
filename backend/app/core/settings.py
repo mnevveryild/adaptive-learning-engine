@@ -14,3 +14,5 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr
     openai_model: str
+    # Optional: only Day 3 and Day 4 need it.
+    tavily_api_key: SecretStr | None = None

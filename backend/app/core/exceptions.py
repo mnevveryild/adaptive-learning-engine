@@ -4,3 +4,7 @@ class ConfigError(Exception):
 
 class LLMResponseError(Exception):
     """Raised when the LLM returns no usable structured output."""
+
+
+class SearchError(Exception):
+    """Raised when the web search service fails."""
