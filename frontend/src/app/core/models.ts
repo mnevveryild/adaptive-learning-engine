@@ -189,3 +189,24 @@ export interface WritingEvaluation {
   overall_score: number;
   review: WritingReview;
 }
+
+// --- Mistake notebook and sentence check (backend/app/schemas/mistakes.py and feedback.py) ---
+export type MistakeSource = 'quiz' | 'grammar' | 'sentence' | 'writing';
+
+export interface Mistake {
+  id: number;
+  source: MistakeSource;
+  unit_id: string | null;
+  day: number | null;
+  question: string;
+  given_answer: string;
+  correct_answer: string;
+  explanation: string | null;
+  created_at: string;
+}
+
+export interface SentenceFeedback {
+  has_errors: boolean;
+  corrected_sentence: string;
+  issues: SentenceIssue[];
+}

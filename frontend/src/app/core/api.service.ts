@@ -1,12 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import {
   DayContent,
   GrammarResult,
+  Mistake,
+  MistakeSource,
   QuizAnswers,
   QuizResult,
+  SentenceFeedback,
   Unit,
   WritingEvaluation
 } from './models';
@@ -49,5 +52,21 @@ export class ApiService {
       `${API}/units/${encodeURIComponent(unitId)}/days/5/evaluate`,
       { text }
     );
+  }
+
+  mistakes(filters: { unitId?: string; source?: MistakeSource }): Observable<Mistake[]> {
+    // Only filters that are set go into the address.
+    let params = new HttpParams();
+    if (filters.unitId) {
+      params = params.set('unit_id', filters.unitId);
+    }
+    if (filters.source) {
+      params = params.set('source', filters.source);
+    }
+    return this.http.get<Mistake[]>(`${API}/mistakes`, { params });
+  }
+
+  checkSentence(sentence: string): Observable<SentenceFeedback> {
+    return this.http.post<SentenceFeedback>(`${API}/feedback/sentence`, { sentence });
   }
 }

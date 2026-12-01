@@ -35,15 +35,7 @@
 
   @if (evaluation().review.issues.length) {
     <h5>Things to fix</h5>
-    <ul class="issues">
-      @for (issue of evaluation().review.issues; track $index) {
-        <li [class.error]="issue.type === 'error'" [class.suggestion]="issue.type === 'suggestion'">
-          <span class="tag">{{ issue.type }} &middot; {{ issue.category }}</span>
-          <p><del>{{ issue.original }}</del> &rarr; <ins>{{ issue.correction }}</ins></p>
-          <p class="explanation"><app-rich-text [text]="issue.explanation" /></p>
-        </li>
-      }
-    </ul>
+    <app-issue-list [issues]="evaluation().review.issues" />
   }
 
   <h5>Your text, improved</h5>

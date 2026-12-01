@@ -1,0 +1,41 @@
+<h2>Check a sentence</h2>
+<p class="hint">
+  Write one English sentence and get feedback. Real errors are saved in your Mistakes list.
+</p>
+
+<form (submit)="$event.preventDefault(); submit()">
+  <label for="sentence">Your sentence</label>
+  <textarea
+    id="sentence"
+    rows="3"
+    [attr.maxlength]="maxChars"
+    [value]="sentence()"
+    (input)="setSentence($event)"
+  ></textarea>
+  <p class="counter">{{ sentence().length }} / {{ maxChars }}</p>
+
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+  <button type="submit" [disabled]="!canSubmit()">
+    {{ submitting() ? 'Checking...' : 'Check' }}
+  </button>
+</form>
+
+@if (feedback(); as feedback) {
+  <section class="result" aria-live="polite">
+    @if (feedback.has_errors) {
+      <h3 class="bad">Errors found</h3>
+    } @else {
+      <h3 class="good">No errors found ✓</h3>
+    }
+
+    <p class="label">Corrected sentence</p>
+    <p class="corrected">{{ feedback.corrected_sentence }}</p>
+
+    @if (feedback.issues.length) {
+      <p class="label">What to look at</p>
+      <app-issue-list [issues]="feedback.issues" />
+    }
+  </section>
+}

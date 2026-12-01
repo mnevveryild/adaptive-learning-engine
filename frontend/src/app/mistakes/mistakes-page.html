@@ -1,0 +1,56 @@
+<h2>Mistakes</h2>
+
+<div class="filters">
+  <label>
+    Unit
+    <select (change)="setUnit($event)">
+      <option value="">All units</option>
+      @for (unit of units(); track unit.id) {
+        <option [value]="unit.id">{{ unit.title }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Source
+    <select (change)="setSource($event)">
+      <option value="">All sources</option>
+      @for (source of sources; track source.value) {
+        <option [value]="source.value">{{ source.label }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (loading()) {
+  <p>Loading...</p>
+} @else if (failed()) {
+  <p class="error">The mistakes could not be loaded. Is the backend running?</p>
+} @else if (mistakes().length === 0) {
+  <p>
+    No mistakes here. Mistakes from quizzes, exercises, writing and sentence checks are saved
+    automatically.
+  </p>
+} @else {
+  <p class="count">{{ mistakes().length }} mistakes, newest first</p>
+  <ul class="mistakes">
+    @for (mistake of mistakes(); track mistake.id) {
+      <li>
+        <p class="meta">
+          {{ sourceLabel(mistake.source) }} &middot; {{ unitTitle(mistake.unit_id) }}
+          @if (mistake.day) {
+            &middot; Day {{ mistake.day }}
+          }
+          &middot; {{ date(mistake.created_at) | date: 'd MMM y, HH:mm' }}
+        </p>
+        <p class="question">{{ mistake.question }}</p>
+        <p>
+          <del>{{ mistake.given_answer || '(no answer)' }}</del> &rarr;
+          <ins>{{ mistake.correct_answer }}</ins>
+        </p>
+        @if (mistake.explanation) {
+          <p class="explanation"><app-rich-text [text]="mistake.explanation" /></p>
+        }
+      </li>
+    }
+  </ul>
+}

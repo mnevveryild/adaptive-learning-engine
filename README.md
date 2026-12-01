@@ -81,9 +81,11 @@ units:
     grammar_topic: "Future forms: will vs. going to"
 ```
 
-## Frontend (work in progress)
+## Frontend
 
-Angular app in `frontend/`. Needs Node 22.22+ or 24+. In two terminals:
+Angular app in `frontend/` with a screen for every day (vocabulary and quiz, grammar,
+reading, listening, writing, speaking), a mistake notebook and a sentence checker.
+Needs Node 20.19+ or 22.12+ or 24+. In two terminals:
 
 ```bash
 cd backend && uv run python -m uvicorn app.main:app --reload
