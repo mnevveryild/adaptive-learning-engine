@@ -30,6 +30,7 @@ class Unit(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     title: str = Field(min_length=1)
     grammar_topic: str = Field(min_length=1)
+    grammar_units: list[int] = Field(default_factory=list)
 
 
 class Curriculum(BaseModel):

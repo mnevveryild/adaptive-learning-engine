@@ -10,7 +10,8 @@ URL = "/api/v1/feedback/sentence"
 
 
 # self.calls: hangi cümle ve seviye ile çağırıldığını kaydediyor.
-# self.error: hata atanırsa onu fırlatır böylece openai ın gerçekten bozuk cevap vermesini yani kredi kullanımını kontrol eltına aldık.
+# self.error: hata atanırsa onu fırlatır. Böylece OpenAI'ın gerçekten bozuk cevap
+# vermesini beklemeden bu durumu test edebiliyoruz (kredi kullanımı da kontrol altında).
 
 
 class FakeFeedbackService:
@@ -94,5 +95,6 @@ def test_invalid_llm_response_returns_502(
     assert response.status_code == 502
 
     # 26 test geçti 0.42 saniyede , bunun anlamı ;
-    # uygulamanın tamamı api key olmadan, internete bağlanmadan,hiç para harcamadan yarım saniyede test edildi.
+    # uygulamanın tamamı api key olmadan, internete bağlanmadan,
+    # hiç para harcamadan yarım saniyede test edildi.
     # Ysni sahte servis ve dependency injection in getirdiği kazanç bu

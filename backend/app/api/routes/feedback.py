@@ -23,7 +23,8 @@ def check_sentence(
     try:
         feedback = service.check_sentence(body.sentence, config.learner)
     except LLMResponseError as exc:
-        # 500:Bizim sunucumuz çalışıyor, ama bağlı olduğu başka bir servis (burada OpenAI) geçerli bir cevap vermedi
+        # 502: Bizim sunucumuz çalışıyor, ama bağlı olduğu başka bir servis
+        # (burada OpenAI) geçerli bir cevap vermedi
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The AI service returned an invalid response. Please try again.",
